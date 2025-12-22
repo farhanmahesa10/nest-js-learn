@@ -1,0 +1,66 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id       Int    @id @default(autoincrement())
+  username String @db.VarChar(100)
+  password String @db.VarChar(100)
+  name     String @db.VarChar(100)
+
+  @@map("users")
+}
+
+model Project {
+  id           Int                @id @default(autoincrement())
+  name         String             @db.Text
+  description  String             @db.VarChar(100)
+  projectLinks ProjectLink[]
+  notes        ProjectLinkNotes[]
+  projectNotes ProjectNote[]
+
+  @@map("projects")
+}
+
+model ProjectLink {
+  id                  Int     @id @default(autoincrement())
+  source              String  @db.VarChar(250)
+  github_link         String  @db.VarChar(250)
+  deployment_link     String  @db.VarChar(250)
+  deployment_location String  @db.VarChar(250)
+  deployment_type     String  @db.VarChar(250)
+  project             Project @relation(fields: [project_id], references: [id])
+  project_id          Int
+
+  @@map("project_links")
+}
+
+model ProjectLinkNotes {
+  id              Int     @id @default(autoincrement())
+  note            String  @db.Text
+  project_link    Project @relation(fields: [project_link_id], references: [id])
+  project_link_id Int
+
+  @@map("project_link_notes")
+}
+
+model ProjectNote {
+  id         Int     @id @default(autoincrement())
+  note       String  @db.Text
+  project    Project @relation(fields: [project_id], references: [id])
+  project_id Int
+
+  @@map("project_notes")
+}
